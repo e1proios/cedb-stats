@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CE Stats</title>
+  <style>
+    body {
+      display: flex;
+      flex-flow: column;
+      align-items: center;
+      padding: 5px 20px;
+      font-family: sans-serif;
+    }
+    
+    main {
+      width: 50%;
+      display: flex;
+      flex-flow: column;
+    }
+    
+    h2 {
+      align-self: center;
+    }
+    
+    #buttons {
+      display: flex;
+      flex-flow: column;
+      align-items: left;
+      gap: 1em;
+      margin-bottom: 0.5em;
+    }
+    #controls,
+    #fetch-controls {
+      display: flex;
+      flex-flow: row;
+      gap: 1em;
+    }
+    
+    button {
+      cursor: pointer;
+      border-width: 2px;
+      padding: 4px 10px;
+      width: 132px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h2>CE stats</h2>
+    
+    <div id="buttons">
+      <div id="fetch-controls">
+        <button id="fetch-data-btn">fetch data</button>
+        <input type="text" id="user-id" placeholder="Enter user ID"/>
+      </div>
+    
+      <div id="controls">
+        <button id="txt-dump-btn">dump to console</button>
+        <button id="render-txt-btn">view in page</button>
+        <button id="txt-dump-btn">export to JSON</button>
+      </div>
+    </div>
+    
+    <div>
+        <p id="txt-output" pla></p>
+    </div>
+  </main>
+
+  <script type="module" src="./script/utils.js"></script>
+  <script type="module" src="./script/game-stats.js"></script>  
+</body>
+</html>
