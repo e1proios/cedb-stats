@@ -1,10 +1,11 @@
+import { baseApiUri, defaultUserId } from './environmental-constants.js';
 import { $ } from './utils.js';
 
 function initGameStatsApi() {
   // game shape
   /*
   {
-    "userId": "8108231f-44bb-49ac-bb5e-f91016ed2c3d",
+    'userId": "8108231f-44bb-49ac-bb5e-f91016ed2c3d",
     "gameId": "c2b6cff7-c82d-42b2-8b22-8636ba431137",
     "points": 15,
     "primaryObjectives": 1,
@@ -52,21 +53,22 @@ function initGameStatsApi() {
   }
   */
   
-  const baseApiUriParts = [
-    'https://cedb.me/api/user/',
-    '/games'
-  ];
-  const defaultUserId = '8108231f-44bb-49ac-bb5e-f91016ed2c3d';
-  
   let gameStats = [];
+  let errorTimeout;
+
+  // testIds
+  // tanky: 81227d6a-c059-41c5-b4a7-c9c134170a2c
+  // eclipse: ea4a0ee1-071c-4b5c-abca-55d2f6f44903
+  // kanra: 10730cd6-fd4b-485d-ba32-6f8feb80fd40
+    function getRequestUri() {
+    const userId = $('user-id').value;
   
-  function getRequestUri() {
-    return `${baseApiUriParts[0]}${defaultUserId}${baseApiUriParts[1]}`;
+    return `${baseApiUri}${userId ? userId : defaultUserId }/games`;
   }
   
   async function fetchGameStats() {
     toggleFetchButton(false);
-    $("fetch-data-btn").classList.remove('success');
+    $('fetch-data-btn').classList.remove('success');
     
     try {
       const response = await fetch(
@@ -80,7 +82,7 @@ function initGameStatsApi() {
         throw new Error(`Response status: ${response.status}`);
       }
 
-      $("fetch-data-btn").classList.add('success');
+      $('fetch-data-btn').classList.add('success');
       const result = await response.json();
       gameStats = Array.isArray(result) ? remapAndSortFetchedArray(result) : [];
     } catch (error) {
@@ -103,21 +105,68 @@ function initGameStatsApi() {
       .filter(entry => entry.points.won > 0)
       // both won and total points, as well as main category can change over time
       // game's name is the only immutable property
-      .sort((a, b) => b.name < a.name);
+      .sort((a, b) => b.name.toUpperCase() < a.name.toUpperCase());
+  }
+  
+  function textDisplayOnPage() {
+    if (!gameStats.length) {
+      showTextOutputError('no data to display on page!', 5);
+      return;
+    }
+    
+    const txtOutEl = $('txt-output');
+    const getTableRow = (e, idx) => `
+      <tr class="game-list-entry">
+        <td class="game-nr">${idx + 1}</td>
+        <td class="game-name">${e.name}</td>
+        <td class="game-genre">${e.genre.toLowerCase()}</td>
+        <td class="game-points">${e.points.won} / ${e.points.total}</td>
+      </tr>`;
+           
+    txtOutEl.innerHTML = `
+      <table class="game-list-table">
+        <thead>
+          <tr class="game-list-header">
+            <th>#</th>
+            <th>name</th>
+            <th>genre</th>
+            <th class="header-points">points</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${gameStats.map(getTableRow).join('')}
+        </tbody>
+      </table>
+    `;    
+  }
+  
+  function showTextOutputError(msg, seconds) {
+    if (errorTimeout) {
+      clearTimeout(errorTimeout);    
+    }
+    
+    const errorEl = $('error-info');
+    errorEl.innerHTML = msg;
+    
+    errorTimeout = setTimeout(() => {
+      errorEl.innerHTML = '';
+      clearTimeout(errorTimeout);
+    }, seconds * 1000); 
   }
   
   function textDumpToConsole() {
     if (!gameStats.length) {
-      console.log("nothing to dump");
+      showTextOutputError('no data to dump to console!', 5);
       return;
     }
     
     const txtDump =
-      "NAME (GENRE): POINTS/TOTAL POINTS\n" + 
-      "------------------------------------\n" +
+      'NAME (GENRE): POINTS\n' + 
+      '---------------------------------\n' +
       gameStats
-        .map(e => `${e.name} (${e.genre}): ${e.points.won}/${e.points.total}`)
-        .join("\n");
+        .map(e => `${e.name} (${e.genre.toLowerCase()}): ${e.points.won} / ${e.points.total}`)
+        .join('\n');
       
     console.log(txtDump);
   }
@@ -143,11 +192,12 @@ function initGameStatsApi() {
   
   // buttons  
   function toggleFetchButton(active) {
-    $("fetch-data-btn").disabled = !active;
+    $('fetch-data-btn').disabled = !active;
   }
 
-  $("fetch-data-btn").addEventListener("click", fetchGameStats);   
-  $("txt-dump-btn").addEventListener("click", textDumpToConsole); 
+  $('fetch-data-btn').addEventListener('click', fetchGameStats);   
+  $('txt-dump-btn').addEventListener('click', textDumpToConsole);
+  $('txt-render-btn').addEventListener('click', textDisplayOnPage); 
   
   return {
     test: () => 'API loaded successfully'
@@ -156,10 +206,7 @@ function initGameStatsApi() {
 
 const CEDB = initGameStatsApi();
 
-// TODO: user ID input
-// TODO: view in page + paging?
 // TODO: export JSON
-// TODO: calculate CR 
-// TODO: visuals - button grid, some layout...it looks like crap now
 // TODO: talk to lauriys about the CORS thing
-// TODO: show / calculate CR for all categories
+// TODO: show / calculate total CR and CR for all categories
+// TODO: filter games by tags (probably not reasonably achievable right now)

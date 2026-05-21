@@ -1,0 +1,79 @@
+html {
+scrollbar-gutter: stable;
+}
+* {
+margin: 0;
+padding: 0;
+line-height: 150%;
+}
+body {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  padding: 5px 20px;
+  margin: 0 auto;
+  font-family: sans-serif;
+}  
+main {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  padding-top: 1rem;
+} 
+h2 {
+  font-size: 2rem;
+}
+#buttons {
+  display: flex;
+  flex-flow: column;
+  gap: 1em;
+  margin: 2rem 0; 
+}
+#controls,
+#fetch-controls {
+  display: flex;
+  flex-flow: row;
+  gap: 1em;
+}
+#user-id {
+  flex: 1;
+  text-align: right;
+  padding-right: 6px;
+}
+button {
+  cursor: pointer;
+  border-width: 2px;
+  padding: 4px 10px;
+  width: 132px;
+}
+#txt-output {
+  margin-bottom: 2rem;
+}
+.game-list-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.game-list-header th {
+  text-align: left;
+  background-color: #F8BBD0;
+  padding: 6px 8px;
+}
+.game-list-entry:nth-child(odd) {
+  background-color: #efefef;    
+}
+.game-list-entry td {
+  padding: 4px 8px;
+}
+.game-list-entry td.game-name {
+  max-width: 400px;
+}
+.game-list-entry td.game-genre {
+  width: 120px;
+}
+.game-list-header th.header-points,
+.game-list-entry td.game-points {
+  text-align: right;
+}     
+#error-info {
+  color: red;
+}
