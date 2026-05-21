@@ -60,12 +60,13 @@ function initGameStatsApi() {
   // tanky: 81227d6a-c059-41c5-b4a7-c9c134170a2c
   // eclipse: ea4a0ee1-071c-4b5c-abca-55d2f6f44903
   // kanra: 10730cd6-fd4b-485d-ba32-6f8feb80fd40
-    function getRequestUri() {
+  function getRequestUri() {
     const userId = $('user-id').value;
   
     return `${baseApiUri}${userId ? userId : defaultUserId }/games`;
   }
   
+  // data manipulation
   async function fetchGameStats() {
     toggleFetchButton(false);
     $('fetch-data-btn').classList.remove('success');
@@ -107,10 +108,25 @@ function initGameStatsApi() {
       // game's name is the only immutable property
       .sort((a, b) => b.name.toUpperCase() < a.name.toUpperCase());
   }
-  
+
+  // text output methods
+  function showTextOutputError(msg, seconds) {
+    if (errorTimeout) {
+      clearTimeout(errorTimeout);
+    }
+
+    const errorEl = $('error-info');
+    errorEl.innerHTML = msg;
+
+    errorTimeout = setTimeout(() => {
+      errorEl.innerHTML = '';
+      clearTimeout(errorTimeout);
+    }, seconds * 1000);
+  }
+
   function textDisplayOnPage() {
     if (!gameStats.length) {
-      showTextOutputError('no data to display on page!', 5);
+      showTextOutputError('err: no data to display!', 5);
       return;
     }
     
@@ -141,28 +157,14 @@ function initGameStatsApi() {
     `;    
   }
   
-  function showTextOutputError(msg, seconds) {
-    if (errorTimeout) {
-      clearTimeout(errorTimeout);    
-    }
-    
-    const errorEl = $('error-info');
-    errorEl.innerHTML = msg;
-    
-    errorTimeout = setTimeout(() => {
-      errorEl.innerHTML = '';
-      clearTimeout(errorTimeout);
-    }, seconds * 1000); 
-  }
-  
   function textDumpToConsole() {
     if (!gameStats.length) {
-      showTextOutputError('no data to dump to console!', 5);
+      showTextOutputError('err: no data to dump to console!', 5);
       return;
     }
     
     const txtDump =
-      'NAME (GENRE): POINTS\n' + 
+      'NAME (GENRE): POINTS\n' +
       '---------------------------------\n' +
       gameStats
         .map(e => `${e.name} (${e.genre.toLowerCase()}): ${e.points.won} / ${e.points.total}`)
@@ -190,7 +192,7 @@ function initGameStatsApi() {
     return totalCr;
   }*/
   
-  // buttons  
+  // buttons
   function toggleFetchButton(active) {
     $('fetch-data-btn').disabled = !active;
   }
