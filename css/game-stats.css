@@ -40,13 +40,15 @@ h2 {
   padding: 0 8px;
 }
 button {
-  cursor: pointer;
   border-width: 2px;
   padding: 4px 10px;
   width: 132px;
 }
-button:hover {
-  background-color: #F8BBD0;
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:not(:disabled):hover {
+  background: pink;
 }
 #txt-output {
   margin-bottom: 2rem;

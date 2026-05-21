@@ -1,0 +1,105 @@
+import { $ } from '../utils.js';
+import { getGameStatsService } from './game-stats-service.js'
+
+(function initGameStatsView() {
+  const ELEM_LIB = {
+    BTN: {
+      FETCH: $('fetch-data-btn'),
+      DUMP: $('txt-dump-btn'),
+      DISPLAY: $('txt-render-btn'),
+      JSON: $('json-export-btn'),
+    },
+    OUT: {
+      ERR_OUT: $('error-info'),
+      TXT_OUT: $('txt-output')
+    }
+  };
+  let svc = getGameStatsService();
+  let gameStats = [];
+  let errorTimeout;
+
+  async function getStats() {
+    toggleButtons(false);
+    gameStats = await svc.fetchStats();
+    toggleButtons(true);
+  }
+
+  // output methods
+  function showError(msg, seconds) {
+    if (errorTimeout) {
+      clearTimeout(errorTimeout);
+    }
+
+    const errorEl = ELEM_LIB['OUT']['ERR_OUT'];
+    errorEl.innerHTML = `err: ${msg}`;
+
+    errorTimeout = setTimeout(() => {
+      errorEl.innerHTML = '';
+      clearTimeout(errorTimeout);
+    }, seconds * 1000);
+  }
+
+  function textDisplayOnPage() {
+    if (!gameStats.length) {
+      showError('no data to display!', 5);
+      return;
+    }
+
+    const getTableRow = (e, idx) => `
+      <tr class="game-list-entry">
+        <td class="game-nr">
+          ${idx + 1}
+        </td>
+        <td class="game-name">
+          ${e.name}
+        </td>
+        <td class="game-genre">
+          ${e.genre.toLowerCase()}
+        </td>
+        <td class="game-points" ${e.points.won < e.points.total ? 'style="color: red;"' : ''}>
+          ${e.points.won} / ${e.points.total}
+        </td>
+      </tr>`;
+
+    ELEM_LIB['OUT']['TXT_OUT'].innerHTML = `
+      <table class="game-list-table">
+        <thead>
+          <tr class="game-list-header">
+            <th>#</th>
+            <th>name</th>
+            <th>genre</th>
+            <th class="header-points">points</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${gameStats.map(getTableRow).join('')}
+        </tbody>
+      </table>
+    `;    
+  }
+
+  function textDumpToConsole() {
+    if (!gameStats.length) {
+      showError('no data to dump to console!', 5);
+      return;
+    }
+    svc.txtToConsole([...gameStats]);
+  }
+
+  // buttons
+  function toggleButtons(enabled) {
+    Object.entries(ELEM_LIB['BTN']).forEach(([key, val]) => {
+      ELEM_LIB['BTN'][key].disabled = !enabled;
+    })
+  }
+
+  ELEM_LIB['BTN']['FETCH'].addEventListener('click', getStats);
+  ELEM_LIB['BTN']['DUMP'].addEventListener('click', textDumpToConsole);
+  ELEM_LIB['BTN']['DISPLAY'].addEventListener('click', textDisplayOnPage);
+  ELEM_LIB['BTN']['JSON'].addEventListener('click', () => showError('method not implemented', 5));
+
+  Window.CEDB = {
+    test: () => 'API loaded successfully'
+  };
+})();

@@ -10,28 +10,29 @@
 <body>
   <main>
     <h2>> CE STATS <</h2>
-    
+
     <div id="buttons">
       <div id="fetch-controls">
         <button id="fetch-data-btn">fetch data</button>
         <input type="text" id="user-id" placeholder="enter cedb user ID"/>
       </div>
-    
+
       <div id="controls">
         <button id="txt-dump-btn">dump to console</button>
         <button id="txt-render-btn">display on page</button>
         <button id="json-export-btn">export to JSON</button>
       </div>
+
+      <p id="error-info"></p>
     </div>
-    
+
     <div id="txt-output">
     </div>
-    
-    <p id="error-info"></p>
   </main>
 
   <script type="module" src="./script/utils.js"></script>
   <script type="module" src="./script/environmental-constants.js"></script>
-  <script type="module" src="./script/game-stats.js"></script>  
+  <script type="module" src="./script/components/game-stats-service.js"></script>
+  <script type="module" src="./script/components/game-stats-view.js"></script>
 </body>
 </html>
