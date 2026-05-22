@@ -1,40 +1,41 @@
-import { baseApiUri, defaultUserId } from '../environmental-constants.js';
+import Game from '../models/Game.js';
+import Leaderboard from '../models/Leaderboard.js';
 
-// TODO: show tiers
-// TODO: export JSON
-// TODO: fetch / data status indicator
-// TODO: show / calculate total CR and CR for all categories
-// TODO: talk to lauriys about the CORS situation
-// TODO: filter games by tags (probably not reasonably achievable right now)
+import { BASE_API_URI, DEFAULT_USER_ID } from '../environmental-constants.js';
+import { $, formatGenres } from '../utils.js';
 
 export function getGameStatsService() {
   let gameStats = [];
   let errorTimeout;
 
-  // testIds
-  // tanky: 81227d6a-c059-41c5-b4a7-c9c134170a2c
-  // eclipse: ea4a0ee1-071c-4b5c-abca-55d2f6f44903
-  // kanra: 10730cd6-fd4b-485d-ba32-6f8feb80fd40
-  function getRequestUri(userId) {
-    return `${ baseApiUri}${userId ? userId : defaultUserId }/games`;
+  function getBaseRequestUri(userId) {
+    return `${ BASE_API_URI}${userId ? userId : DEFAULT_USER_ID }`;
   }
-  
+
   // data manipulation
-  async function fetchGameStats(userId) {
+  async function fetchStats(userId) {
     try {
-      const response = await fetch(
-        getRequestUri(userId),
-        {
-          method: 'GET'
-        }
-      );
-      
-      if (!response.ok) {
-        throw new Error(`Response status: ${response.status}`);
+      const responses = await Promise.all([
+        fetch(`${getBaseRequestUri(userId)}/games`, { method: 'GET'}),
+        fetch(`${getBaseRequestUri(userId)}/leaderboards`, { method: 'GET'})
+      ]);
+
+      if (responses.some(r => !r.ok)) {
+        const errors = responses
+          .filter(r => !r.ok)
+          .map(r => r.status)
+          .join('\n');
+
+        throw new Error(`Responses status: ${errors}`);
       }
 
-      const result = await response.json();
-      return Array.isArray(result) ? remapAndSortFetchedArray(result) : [];
+      const gamesResult = await responses[0].json();
+      const leaderboardsResult = await responses[1].json();
+
+      return {
+        games: Array.isArray(gamesResult) ? remapAndSortFetchedArray(gamesResult) : [],
+        leaderboards: leaderboardsResult.map(rs => (new Leaderboard(rs)))
+      };
     } catch (error) {
       console.error(error.message);
     }
@@ -42,52 +43,26 @@ export function getGameStatsService() {
 
   function remapAndSortFetchedArray(rawGameStats) {
     return rawGameStats
-      .map(e => ({
-        name: e.game?.name,
-        genre: e.game?.genre?.name,
-        points: {
-          won: e.points,
-          total: e.game?.points
-        }
-      }))
-      .filter(entry => entry.points.won > 0)
+      .map(e => new Game(e))
+      .filter(game => game.points.won > 0)
       // both won and total points, as well as main category can change over time
       // game's name is the only immutable property
-      .sort((a, b) => b.name.toUpperCase() < a.name.toUpperCase());
+      .sort((gm1, gm2) => gm1.compare(gm2));
   }
 
   function textDumpToConsole(gameStats) {
     const txtDump =
-      'NAME (GENRE): POINTS\n' +
+      'NAME (GENRE), TIER: POINTS\n' +
       '---------------------------------\n' +
       gameStats
-        .map(e => `${e.name} (${e.genre.toLowerCase()}): ${e.points.won} / ${e.points.total}`)
+        .map(g => `${g.name} (${formatGenres(g.genreIds)}) [T${g.tier}]: ${g.points.won} / ${g.points.total}`)
         .join('\n');
       
     console.log(txtDump);
   }
-  
-  // CR
-  /*
-  const POINT_WEIGHT_REDUCER = 0.9;
-
-  function catCr(points: PointSet, name: keyof PointSet): number {
-    const catCr = points[name]
-      .sort((a, b) => b - a)
-      .reduce((acc, curr, index) => acc + curr * Math.pow(POINT_WEIGHT_REDUCER, index) , 0);
-  
-    console.log(`${name} CR: ${catCr}`);
-    return catCr;
-  }
-
-  function cr(points: PointSet): number {
-    const totalCr = Object.keys(points).reduce((acc, curr) => acc + catCr(points, curr as keyof PointSet), 0);
-    console.log(`total CR: ${totalCr}`);
-    return totalCr;
-  }*/
 
   return {
-    fetchStats: fetchGameStats,
+    fetchStats: fetchStats,
     txtToConsole: textDumpToConsole
   };
 };

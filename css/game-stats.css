@@ -62,7 +62,7 @@ button:not(:disabled):hover {
   background-color: #F8BBD0;
   padding: 6px 8px;
 }
-.game-list-entry:nth-child(odd) {
+.game-list-entry:nth-child(even) {
   background-color: #efefef;    
 }
 .game-list-entry td {
@@ -70,14 +70,15 @@ button:not(:disabled):hover {
 }
 .game-list-entry td.game-name {
   min-width: 420px;
-  max-width: 600px;
+  max-width: 640px;
 }
 .game-list-entry td.game-genre {
-  width: 120px;
+  min-width: 120px;
 }
 .game-list-header th.header-points,
 .game-list-entry td.game-points {
   text-align: right;
+  padding-left: 16px;
 }     
 #error-info {
   color: red;

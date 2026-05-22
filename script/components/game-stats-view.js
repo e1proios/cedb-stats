@@ -1,4 +1,4 @@
-import { $ } from '../utils.js';
+import { $, formatGenres } from '../utils.js';
 import { getGameStatsService } from './game-stats-service.js'
 
 (function initGameStatsView() {
@@ -15,12 +15,12 @@ import { getGameStatsService } from './game-stats-service.js'
     }
   };
   let svc = getGameStatsService();
-  let gameStats = [];
+  let stats = {};
   let errorTimeout;
 
   async function getStats() {
     toggleButtons(false);
-    gameStats = await svc.fetchStats();
+    stats = await svc.fetchStats();
     toggleButtons(true);
   }
 
@@ -40,24 +40,24 @@ import { getGameStatsService } from './game-stats-service.js'
   }
 
   function textDisplayOnPage() {
-    if (!gameStats.length) {
+    if (!stats.games.length) {
       showError('no data to display!', 5);
       return;
     }
 
-    const getTableRow = (e, idx) => `
+    const getTableRow = (g, idx) => `
       <tr class="game-list-entry">
         <td class="game-nr">
           ${idx + 1}
         </td>
         <td class="game-name">
-          ${e.name}
+          ${g.name}
         </td>
         <td class="game-genre">
-          ${e.genre.toLowerCase()}
+          ${formatGenres(g.genreIds)}
         </td>
-        <td class="game-points" ${e.points.won < e.points.total ? 'style="color: red;"' : ''}>
-          ${e.points.won} / ${e.points.total}
+        <td class="game-points" ${!g.isCompleted ? 'style="color: red;"' : ''}>
+          ${g.points.won} / ${g.points.total}
         </td>
       </tr>`;
 
@@ -73,18 +73,18 @@ import { getGameStatsService } from './game-stats-service.js'
         </thead>
 
         <tbody>
-          ${gameStats.map(getTableRow).join('')}
+          ${stats.games.map(getTableRow).join('')}
         </tbody>
       </table>
     `;    
   }
 
   function textDumpToConsole() {
-    if (!gameStats.length) {
+    if (!stats.games.length) {
       showError('no data to dump to console!', 5);
       return;
     }
-    svc.txtToConsole([...gameStats]);
+    svc.txtToConsole([...stats.games]);
   }
 
   // buttons
