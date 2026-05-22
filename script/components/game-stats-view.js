@@ -39,7 +39,7 @@ import { getGameStatsService } from './game-stats-service.js'
     }, seconds * 1000);
   }
 
-  function textDisplayOnPage() {
+  function statsDisplayOnPage() {
     if (!stats.games.length) {
       showError('no data to display!', 5);
       return;
@@ -52,6 +52,9 @@ import { getGameStatsService } from './game-stats-service.js'
         </td>
         <td class="game-name">
           ${g.name}
+        </td>
+        <td class="game-tier">
+          <span class="${'tier-' + g.tier}">T${g.tier}</span>
         </td>
         <td class="game-genre">
           ${formatGenres(g.genreIds)}
@@ -67,6 +70,7 @@ import { getGameStatsService } from './game-stats-service.js'
           <tr class="game-list-header">
             <th>#</th>
             <th>name</th>
+            <th class="header-tier">tier</th>
             <th>genre</th>
             <th class="header-points">points</th>
           </tr>
@@ -79,12 +83,12 @@ import { getGameStatsService } from './game-stats-service.js'
     `;    
   }
 
-  function textDumpToConsole() {
+  function statsDumpToConsole() {
     if (!stats.games.length) {
       showError('no data to dump to console!', 5);
       return;
     }
-    svc.txtToConsole([...stats.games]);
+    svc.statsToConsole([...stats.games]);
   }
 
   // buttons
@@ -95,8 +99,8 @@ import { getGameStatsService } from './game-stats-service.js'
   }
 
   ELEM_LIB['BTN']['FETCH'].addEventListener('click', getStats);
-  ELEM_LIB['BTN']['DUMP'].addEventListener('click', textDumpToConsole);
-  ELEM_LIB['BTN']['DISPLAY'].addEventListener('click', textDisplayOnPage);
+  ELEM_LIB['BTN']['DUMP'].addEventListener('click', statsDumpToConsole);
+  ELEM_LIB['BTN']['DISPLAY'].addEventListener('click', statsDisplayOnPage);
   ELEM_LIB['BTN']['JSON'].addEventListener('click', () => showError('method not implemented', 5));
 
   Window.CEDB = {

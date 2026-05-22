@@ -50,12 +50,12 @@ export function getGameStatsService() {
       .sort((gm1, gm2) => gm1.compare(gm2));
   }
 
-  function textDumpToConsole(gameStats) {
+  function statsDumpToConsole(gameStats) {
     const txtDump =
       'NAME (GENRE), TIER: POINTS\n' +
       '---------------------------------\n' +
       gameStats
-        .map(g => `${g.name} (${formatGenres(g.genreIds)}) [T${g.tier}]: ${g.points.won} / ${g.points.total}`)
+        .map(g => `${g.name} [T${g.tier}] ${formatGenres(g.genreIds)}: ${g.points.won} / ${g.points.total}`)
         .join('\n');
       
     console.log(txtDump);
@@ -63,6 +63,6 @@ export function getGameStatsService() {
 
   return {
     fetchStats: fetchStats,
-    txtToConsole: textDumpToConsole
+    statsToConsole: statsDumpToConsole
   };
 };

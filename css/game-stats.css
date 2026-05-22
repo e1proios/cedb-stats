@@ -62,8 +62,11 @@ button:not(:disabled):hover {
   background-color: #F8BBD0;
   padding: 6px 8px;
 }
+.game-list-header th.header-tier {
+  text-align: center;
+}
 .game-list-entry:nth-child(even) {
-  background-color: #efefef;    
+  background-color: #efefef;
 }
 .game-list-entry td {
   padding: 4px 8px;
@@ -79,7 +82,42 @@ button:not(:disabled):hover {
 .game-list-entry td.game-points {
   text-align: right;
   padding-left: 16px;
-}     
+}
+.game-tier {
+  text-align: center;
+}
+.game-tier [class^="tier-"] {
+  padding: 4px 6px;
+  border-radius: 2px;
+}
+.game-tier .tier-1 {
+  background-color: #5dc118;
+  color: #000;
+}
+.game-tier .tier-2 {
+  background-color: #f2cf24;
+  color: #000;
+}
+.game-tier .tier-3 {
+  background-color: #ff6f21;
+  color: #000;
+}
+.game-tier .tier-4 {
+  background-color: #ff2424;
+  color: #000;
+}
+.game-tier .tier-5 {
+  background-color: #bf00c9;
+  color: #000;
+}
+.game-tier .tier-6 {
+  background-color: #000;
+  color: #fff;
+}
+.game-tier .tier-7 {
+  background-color: #e7e4e4;
+  color: #000;
+}
 #error-info {
   color: red;
   align-self: flex-start;
