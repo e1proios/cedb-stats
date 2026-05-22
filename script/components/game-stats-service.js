@@ -16,6 +16,7 @@ export function getGameStatsService() {
   async function fetchStats(userId) {
     try {
       const responses = await Promise.all([
+        fetch(`${getBaseRequestUri(userId)}`, { method: 'GET'}),
         fetch(`${getBaseRequestUri(userId)}/games`, { method: 'GET'}),
         fetch(`${getBaseRequestUri(userId)}/leaderboards`, { method: 'GET'})
       ]);
@@ -29,12 +30,17 @@ export function getGameStatsService() {
         throw new Error(`Responses status: ${errors}`);
       }
 
-      const gamesResult = await responses[0].json();
-      const leaderboardsResult = await responses[1].json();
+      const userResult = await responses[0].json();
+      const gamesResult = await responses[1].json();
+      const leaderboardsResult = await responses[2].json();
 
       return {
         games: Array.isArray(gamesResult) ? remapAndSortFetchedArray(gamesResult) : [],
-        leaderboards: leaderboardsResult.map(rs => (new Leaderboard(rs)))
+        leaderboards: leaderboardsResult.map(rs => (new Leaderboard(rs))),
+        user: {
+          name: userResult.displayName,
+          avatar: userResult.avatar
+        }
       };
     } catch (error) {
       console.error(error.message);

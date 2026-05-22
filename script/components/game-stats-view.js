@@ -1,4 +1,4 @@
-import { $, formatGenres } from '../utils.js';
+import { $, formatGenre, formatGenres } from '../utils.js';
 import { getGameStatsService } from './game-stats-service.js'
 
 (function initGameStatsView() {
@@ -12,6 +12,13 @@ import { getGameStatsService } from './game-stats-service.js'
     OUT: {
       ERR_OUT: $('error-info'),
       TXT_OUT: $('txt-output')
+    },
+    USER: {
+      IMG: $('user-avatar'),
+      NAME: $('user-name'),
+      CTNR: $('user'),
+      CTG_CRS: $('category-crs'),
+      CR_SUM: $('cr-total')
     }
   };
   let svc = getGameStatsService();
@@ -22,6 +29,7 @@ import { getGameStatsService } from './game-stats-service.js'
     toggleButtons(false);
     stats = await svc.fetchStats();
     toggleButtons(true);
+    renderUserStats();
   }
 
   // output methods
@@ -39,8 +47,29 @@ import { getGameStatsService } from './game-stats-service.js'
     }, seconds * 1000);
   }
 
-  function statsDisplayOnPage() {
-    if (!stats.games.length) {
+  function renderUserStats() {
+    if (!stats.user) {
+      showError('no user data!', 5);
+      return;
+    }
+
+    ELEM_LIB['USER']['IMG'].src = stats.user.avatar;
+    ELEM_LIB['USER']['NAME'].innerHTML = stats.user.name;
+
+    ELEM_LIB['USER']['CTNR'].style.height = 'auto';
+    ELEM_LIB['USER']['CTG_CRS'].innerHTML = stats.leaderboards
+      .slice(1)
+      .map(ldb => {
+        return `<li>${formatGenre(ldb.genreId)}: <strong>${ldb.cr}</strong> (${ldb.points} points)</li>`;
+      })
+      .join('\n');
+
+    const totalLdb = stats.leaderboards[0];
+    ELEM_LIB['USER']['CR_SUM'].innerHTML = `<strong>${totalLdb.cr}</strong> (${totalLdb.points} points)`;
+  }
+
+  function renderGameStats() {
+    if (!stats.games) {
       showError('no data to display!', 5);
       return;
     }
@@ -100,7 +129,7 @@ import { getGameStatsService } from './game-stats-service.js'
 
   ELEM_LIB['BTN']['FETCH'].addEventListener('click', getStats);
   ELEM_LIB['BTN']['DUMP'].addEventListener('click', statsDumpToConsole);
-  ELEM_LIB['BTN']['DISPLAY'].addEventListener('click', statsDisplayOnPage);
+  ELEM_LIB['BTN']['DISPLAY'].addEventListener('click', renderGameStats);
   ELEM_LIB['BTN']['JSON'].addEventListener('click', () => showError('method not implemented', 5));
 
   Window.CEDB = {

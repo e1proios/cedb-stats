@@ -1,10 +1,11 @@
-html {
-scrollbar-gutter: stable;
-}
 * {
-margin: 0;
-padding: 0;
-line-height: 150%;
+  margin: 0;
+  padding: 0;
+  line-height: 150%;
+  box-sizing: border-box;
+}
+html {
+  scrollbar-gutter: stable;
 }
 body {
   display: flex;
@@ -18,10 +19,29 @@ main {
   display: flex;
   flex-flow: column;
   align-items: center;
-  padding-top: 1rem;
+  padding-top: 1.5rem;
 } 
 h2 {
   font-size: 2rem;
+}
+#user {
+  gap: 2em;
+  align-items: center;
+  display: flex;
+  height: 0;
+  overflow: hidden;
+}
+#user-data {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}
+img#user-avatar {
+  display: block;
+  width: 128px;
+  height: 128px;
+  border: 1px dotted red;
 }
 #buttons {
   display: flex;
@@ -87,7 +107,7 @@ button:not(:disabled):hover {
   text-align: center;
 }
 .game-tier [class^="tier-"] {
-  padding: 4px 6px;
+  padding: 4px 5px 3px 5px;
   border-radius: 2px;
 }
 .game-tier .tier-1 {
