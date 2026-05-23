@@ -55,16 +55,23 @@ export function getGameStatsService() {
   }
 
   function statsDumpToConsole(stats) {
-    const formatLine = g => `${g.name} [T${g.tier}] - ${formatGenres(g.genreIds)}: ${g.points.won} / ${g.points.total}`;
+    const formatGame = g =>
+      `${g.name} [T${g.tier}] - ${formatGenres(g.genreIds)}: ${g.points.won} / ${g.points.total}`;
+    const formatLeaderboard = ldb =>
+      `${formatGenre(ldb.genreId)} - ${ldb.points} - ${ldb.cr}`;
 
     console.log(
       `user: ${stats.user.name}\n` +
       `points: ${stats.user.points}\n` +
       `cr: ${stats.user.cr}\n` +
       '\n' +
-      "GAME [TIER] - GENRES: POINTS\n" +
-      "---------------------------------\n" +
-      stats.games.map(g => formatLine(g)).join('\n')
+      'CATEGORY - POINTS - CR\n' +
+      '---------------------------------\n' +
+      stats.leaderboards.map(ldb => formatLeaderboard(ldb)).join('\n') +
+      '\n\n' +
+      'GAME [TIER] - GENRES: POINTS\n' +
+      '---------------------------------\n' +
+      stats.games.map(g => formatGame(g)).join('\n')
     );
   }
 
