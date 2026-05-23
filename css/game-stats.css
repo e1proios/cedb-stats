@@ -82,7 +82,7 @@ button:not(:disabled) {
   cursor: pointer;
 }
 button:not(:disabled):hover {
-  background: #E57399;
+  background-color: #E57399;
 }
 
 /* content */

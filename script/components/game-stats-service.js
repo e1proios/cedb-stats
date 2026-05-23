@@ -1,8 +1,10 @@
 import Game from '../models/Game.js';
 import Leaderboard from '../models/Leaderboard.js';
+import User from '../models/User.js';
+import Stats from '../models/Stats.js';
 
 import { BASE_API_URI, DEFAULT_USER_ID } from '../environmental-constants.js';
-import { $, formatGenres } from '../utils.js';
+import { formatGenre, formatGenres } from '../utils.js';
 
 export function getGameStatsService() {
   let gameStats = [];
@@ -16,9 +18,9 @@ export function getGameStatsService() {
   async function fetchStats(userId) {
     try {
       const responses = await Promise.all([
-        fetch(`${getBaseRequestUri(userId)}`, { method: 'GET'}),
         fetch(`${getBaseRequestUri(userId)}/games`, { method: 'GET'}),
-        fetch(`${getBaseRequestUri(userId)}/leaderboards`, { method: 'GET'})
+        fetch(`${getBaseRequestUri(userId)}/leaderboards`, { method: 'GET'}),
+        fetch(`${getBaseRequestUri(userId)}`, { method: 'GET'})
       ]);
 
       if (responses.some(r => !r.ok)) {
@@ -30,24 +32,20 @@ export function getGameStatsService() {
         throw new Error(`Responses status: ${errors}`);
       }
 
-      const userResult = await responses[0].json();
-      const gamesResult = await responses[1].json();
-      const leaderboardsResult = await responses[2].json();
+      const parsedJsons = await Promise.all(responses.map(r => r.json()));
+      const allLdbs = parsedJsons[1].map(ldb => (new Leaderboard(ldb)));
 
-      return {
-        games: Array.isArray(gamesResult) ? remapAndSortFetchedArray(gamesResult) : [],
-        leaderboards: leaderboardsResult.map(rs => (new Leaderboard(rs))),
-        user: {
-          name: userResult.displayName,
-          avatar: userResult.avatar
-        }
-      };
+      return new Stats(
+        remapAndSortFetchedGames(parsedJsons[0]),
+        allLdbs.slice(1),
+        new User(parsedJsons[2], allLdbs[0])
+      );
     } catch (error) {
       console.error(error.message);
     }
   }
 
-  function remapAndSortFetchedArray(rawGameStats) {
+  function remapAndSortFetchedGames(rawGameStats) {
     return rawGameStats
       .map(e => new Game(e))
       .filter(game => game.points.won > 0)
@@ -56,15 +54,18 @@ export function getGameStatsService() {
       .sort((gm1, gm2) => gm1.compare(gm2));
   }
 
-  function statsDumpToConsole(gameStats) {
-    const txtDump =
-      'NAME (GENRE), TIER: POINTS\n' +
-      '---------------------------------\n' +
-      gameStats
-        .map(g => `${g.name} [T${g.tier}] ${formatGenres(g.genreIds)}: ${g.points.won} / ${g.points.total}`)
-        .join('\n');
-      
-    console.log(txtDump);
+  function statsDumpToConsole(stats) {
+    const formatLine = g => `${g.name} [T${g.tier}] - ${formatGenres(g.genreIds)}: ${g.points.won} / ${g.points.total}`;
+
+    console.log(
+      `user: ${stats.user.name}\n` +
+      `points: ${stats.user.points}\n` +
+      `cr: ${stats.user.cr}\n` +
+      '\n' +
+      "GAME [TIER] - GENRES: POINTS\n" +
+      "---------------------------------\n" +
+      stats.games.map(g => formatLine(g)).join('\n')
+    );
   }
 
   return {
