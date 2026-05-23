@@ -105,10 +105,7 @@ h2 {
 #categories {
   display: flex;
   flex-direction: row;
-  gap: 2rem;
-}
-.category-stats {
-
+  gap: 3rem;
 }
 
 #txt-output {

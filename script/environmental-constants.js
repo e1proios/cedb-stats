@@ -1,4 +1,5 @@
 export const BASE_API_URI = 'https://cedb.me/api/user/';
+export const BASE_GAME_URI = 'https://cedb.me/game/';
 // Trusty Patches
 export const DEFAULT_USER_ID = '8108231f-44bb-49ac-bb5e-f91016ed2c3d';
 

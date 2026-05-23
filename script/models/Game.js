@@ -6,6 +6,7 @@
 
 /**
  * @typedef {Object} Game
+ * @property {string} id
  * @property {string} name
  * @property {string[]} genreIds
  * @property {number} tier
@@ -17,6 +18,7 @@ export default class Game {
   constructor(data) {
     const g = data.game;
 
+    this.id = g.id;
     this.name = g.name;
     this.genreIds = g.gameCategories.map(ctg => ctg.genreId)
     this.tier = g.tier;

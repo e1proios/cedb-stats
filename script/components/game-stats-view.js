@@ -24,6 +24,7 @@ import { getGameStatsService } from './game-stats-service.js'
       CR: $('cr-total')
     }
   };
+
   let svc = getGameStatsService();
   let stats = {};
   let errorTimeout;
@@ -65,7 +66,7 @@ import { getGameStatsService } from './game-stats-service.js'
     ELEM_LIB['USER']['IMG'].src = u.avatar;
     ELEM_LIB['USER']['IMG'].style.visibility = 'visible';
     ELEM_LIB['USER']['POINTS'].innerHTML = u.points;
-    ELEM_LIB['USER']['CR'].innerHTML = u.cr;
+    ELEM_LIB['USER']['CR'].innerHTML = u.cr.toFixed(1);
   }
 
   function resetCategoryStats() {
@@ -82,8 +83,8 @@ import { getGameStatsService } from './game-stats-service.js'
         return `
           <div class="category-stats">
             <p><strong>${formatGenre(ldb.genreId)}</strong></p>
-            <p>points: <strong>${ldb.points}</strong></p>
-            <p>CR: <strong>${ldb.cr}</strong></p>
+            <p>pts: <strong>${ldb.points}</strong></p>
+            <p>CR: <strong>${ldb.cr.toFixed(1)}</strong></p>
           </div>
         `;
       })

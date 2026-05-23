@@ -11,7 +11,7 @@ export function getGameStatsService() {
   let errorTimeout;
 
   function getBaseRequestUri(userId) {
-    return `${ BASE_API_URI}${userId ? userId : DEFAULT_USER_ID }`;
+    return `${BASE_API_URI}${userId ? userId : DEFAULT_USER_ID }`;
   }
 
   // data manipulation
