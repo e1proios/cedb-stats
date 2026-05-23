@@ -8,37 +8,37 @@
 </head>
 
 <body>
-  <main>
-    <h2>> CE STATS <</h2>
+  <header id="navbar">
+    <h3>CE STATS</h3>
 
-    <div id="user">
-      <div id="user-data">
-        <img id="user-avatar" alt="user avatar" />
-        <h3 id="user-name">> user name <</h3>
-      </div>
-
-      <div id="cr-container">
-        <h3>CR:</h3>
-        <ul id="category-crs"></ul>
-        <p>total: <span id="cr-total"></span></p>
-      </div>
+    <div class="user-avatar-bg">
+      <img id="user-avatar"/>
     </div>
 
-    <div id="buttons">
+    <div id="user-data">
+      <p><strong id="user-name">no user loaded</strong></p>
+      <p>points: <strong id="points-total"></strong></p>
+      <p>CR: <strong id="cr-total"></strong></p>
+    </div>
+
+    <nav id="buttons">
       <div id="fetch-controls">
         <button id="fetch-data-btn">fetch data</button>
         <input type="text" id="user-id" placeholder="enter cedb user id"/>
       </div>
 
       <div id="controls">
-        <button id="txt-dump-btn">dump to console</button>
         <button id="txt-render-btn">display on page</button>
+        <button id="txt-dump-btn">dump to console</button>
         <button id="json-export-btn">export to JSON</button>
       </div>
+    </nav>
+  </header>
 
-      <p id="error-info"></p>
-    </div>
+  <div id="error-info"></div>
 
+  <main>
+    <div id="categories"></div>
     <div id="txt-output">
     </div>
   </main>

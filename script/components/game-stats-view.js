@@ -5,6 +5,7 @@ import { getGameStatsService } from './game-stats-service.js'
   const ELEM_LIB = {
     BTN: {
       FETCH: $('fetch-data-btn'),
+      FETCH_ID: $('user-id'),
       DUMP: $('txt-dump-btn'),
       DISPLAY: $('txt-render-btn'),
       JSON: $('json-export-btn'),
@@ -16,9 +17,9 @@ import { getGameStatsService } from './game-stats-service.js'
     USER: {
       IMG: $('user-avatar'),
       NAME: $('user-name'),
-      CTNR: $('user'),
-      CTG_CRS: $('category-crs'),
-      CR_SUM: $('cr-total')
+      CTGS: $('categories'),
+      POINTS: $('points-total'),
+      CR: $('cr-total')
     }
   };
   let svc = getGameStatsService();
@@ -27,7 +28,7 @@ import { getGameStatsService } from './game-stats-service.js'
 
   async function getStats() {
     toggleButtons(false);
-    stats = await svc.fetchStats();
+    stats = await svc.fetchStats(ELEM_LIB['BTN']['FETCH_ID'].value);
     toggleButtons(true);
     renderUserStats();
   }
@@ -39,9 +40,11 @@ import { getGameStatsService } from './game-stats-service.js'
     }
 
     const errorEl = ELEM_LIB['OUT']['ERR_OUT'];
-    errorEl.innerHTML = `err: ${msg}`;
+    errorEl.style.transform = 'translateY(0)';
+    errorEl.innerHTML = `<p>err: ${msg}</p>`;
 
     errorTimeout = setTimeout(() => {
+      errorEl.style.transform = 'translateY(-40px)';
       errorEl.innerHTML = '';
       clearTimeout(errorTimeout);
     }, seconds * 1000);
@@ -49,28 +52,41 @@ import { getGameStatsService } from './game-stats-service.js'
 
   function renderUserStats() {
     if (!stats.user) {
-      showError('no user data!', 5);
+      showError('no user data!', 3);
+      return;
+    }
+    const totalLdb = stats.leaderboards[0];
+
+    ELEM_LIB['USER']['NAME'].innerHTML = `${stats.user.name}`;
+    ELEM_LIB['USER']['IMG'].src = stats.user.avatar;
+    ELEM_LIB['USER']['IMG'].style.visibility = 'visible';
+    ELEM_LIB['USER']['POINTS'].innerHTML = totalLdb.points;
+    ELEM_LIB['USER']['CR'].innerHTML = totalLdb.cr;
+  }
+
+  function renderCategoryStats() {
+    if (!stats.user) {
+      showError('no user data!', 3);
       return;
     }
 
-    ELEM_LIB['USER']['IMG'].src = stats.user.avatar;
-    ELEM_LIB['USER']['NAME'].innerHTML = stats.user.name;
-
-    ELEM_LIB['USER']['CTNR'].style.height = 'auto';
-    ELEM_LIB['USER']['CTG_CRS'].innerHTML = stats.leaderboards
+    ELEM_LIB['USER']['CTGS'].innerHTML = stats.leaderboards
       .slice(1)
       .map(ldb => {
-        return `<li>${formatGenre(ldb.genreId)}: <strong>${ldb.cr}</strong> (${ldb.points} points)</li>`;
+        return `
+          <div class="category-stats">
+            <p><strong>${formatGenre(ldb.genreId)}</strong></p>
+            <p>points: <strong>${ldb.points}</strong></p>
+            <p>CR: <strong>${ldb.cr}</strong></p>
+          </div>
+        `;
       })
       .join('\n');
-
-    const totalLdb = stats.leaderboards[0];
-    ELEM_LIB['USER']['CR_SUM'].innerHTML = `<strong>${totalLdb.cr}</strong> (${totalLdb.points} points)`;
   }
 
   function renderGameStats() {
     if (!stats.games) {
-      showError('no data to display!', 5);
+      showError('no data to display!', 3);
       return;
     }
 
@@ -113,7 +129,7 @@ import { getGameStatsService } from './game-stats-service.js'
   }
 
   function statsDumpToConsole() {
-    if (!stats.games.length) {
+    if (!stats.games || !stats.games.length) {
       showError('no data to dump to console!', 5);
       return;
     }
@@ -129,7 +145,10 @@ import { getGameStatsService } from './game-stats-service.js'
 
   ELEM_LIB['BTN']['FETCH'].addEventListener('click', getStats);
   ELEM_LIB['BTN']['DUMP'].addEventListener('click', statsDumpToConsole);
-  ELEM_LIB['BTN']['DISPLAY'].addEventListener('click', renderGameStats);
+  ELEM_LIB['BTN']['DISPLAY'].addEventListener('click', () => {
+    renderCategoryStats();
+    renderGameStats();
+  });
   ELEM_LIB['BTN']['JSON'].addEventListener('click', () => showError('method not implemented', 5));
 
   Window.CEDB = {
