@@ -29,6 +29,8 @@ import { getGameStatsService } from './game-stats-service.js'
   let errorTimeout;
 
   async function getStats() {
+    resetCategoryStats();
+    resetGameStats();
     toggleButtons(false);
     stats = await svc.fetchStats(ELEM_LIB['BTN']['FETCH_ID'].value);
     toggleButtons(true);
@@ -66,6 +68,9 @@ import { getGameStatsService } from './game-stats-service.js'
     ELEM_LIB['USER']['CR'].innerHTML = u.cr;
   }
 
+  function resetCategoryStats() {
+    ELEM_LIB['OUT']['CTGS'].innerHTML = '';
+  }
   function renderCategoryStats() {
     if (!stats.user) {
       showError('no user data!', 3);
@@ -85,6 +90,9 @@ import { getGameStatsService } from './game-stats-service.js'
       .join('\n');
   }
 
+  function resetGameStats() {
+    ELEM_LIB['OUT']['TXT_OUT'].innerHTML = '';
+  }
   function renderGameStats() {
     if (!stats.games) {
       showError('no data to display!', 3);
