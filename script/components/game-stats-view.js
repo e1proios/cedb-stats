@@ -143,7 +143,15 @@ import { getGameStatsService } from './game-stats-service.js'
       showError('no data to dump to console!', 3);
       return;
     }
-    svc.statsToConsole(stats);
+    svc.statsToConsole(stats.dto());
+  }
+
+  function statsToJson() {
+    if (!stats?.games?.length || !stats?.user) {
+      showError('no data to export!', 3);
+      return;
+    }
+    svc.statsToJson(stats.dto());
   }
 
   // buttons
@@ -159,7 +167,7 @@ import { getGameStatsService } from './game-stats-service.js'
     renderCategoryStats();
     renderGameStats();
   });
-  ELEM_LIB['BTN']['JSON'].addEventListener('click', () => showError('method not implemented', 3));
+  ELEM_LIB['BTN']['JSON'].addEventListener('click', statsToJson);
 
   Window.CEDB = {
     test: () => 'API loaded successfully'

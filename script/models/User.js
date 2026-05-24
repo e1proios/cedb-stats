@@ -4,6 +4,7 @@
  * @property {string} avatar
  * @property {number} points
  * @property {number} cr
+ * @property {() => Object} dto
  */
 export default class User {
   constructor(userData, ldb) {
@@ -11,5 +12,9 @@ export default class User {
     this.avatar = userData.avatar,
     this.points = ldb.points;
     this.cr = ldb.cr;
+  }
+
+  dto() {
+    return {...this};
   }
 }

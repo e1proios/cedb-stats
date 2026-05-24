@@ -4,7 +4,6 @@ import User from '../models/User.js';
 import Stats from '../models/Stats.js';
 
 import { BASE_API_URI, DEFAULT_USER_ID } from '../environmental-constants.js';
-import { formatGenre, formatGenres } from '../utils.js';
 
 export function getGameStatsService() {
   let gameStats = [];
@@ -54,29 +53,34 @@ export function getGameStatsService() {
       .sort((gm1, gm2) => gm1.compare(gm2));
   }
 
-  function statsDumpToConsole(stats) {
+  function statsDumpToConsole(statsDto) {
     const formatGame = g =>
-      `${g.name} [T${g.tier}] - ${formatGenres(g.genreIds)}: ${g.points.won} / ${g.points.total}`;
+      `${g.name} [T${g.tier}] - ${g.genres}: ${g.points.won} / ${g.points.total}`;
     const formatLeaderboard = ldb =>
-      `${formatGenre(ldb.genreId)} - ${ldb.points} - ${ldb.cr}`;
+      `${ldb.genre} - ${ldb.points} - ${ldb.cr}`;
 
     console.log(
-      `user: ${stats.user.name}\n` +
-      `points: ${stats.user.points}\n` +
-      `cr: ${stats.user.cr}\n` +
+      `user: ${statsDto.user.name}\n` +
+      `points: ${statsDto.user.points}\n` +
+      `cr: ${statsDto.user.cr}\n` +
       '\n' +
       'CATEGORY - POINTS - CR\n' +
       '---------------------------------\n' +
-      stats.leaderboards.map(ldb => formatLeaderboard(ldb)).join('\n') +
+      statsDto.leaderboards.map(ldb => formatLeaderboard(ldb)).join('\n') +
       '\n\n' +
       'GAME [TIER] - GENRES: POINTS\n' +
       '---------------------------------\n' +
-      stats.games.map(g => formatGame(g)).join('\n')
+      statsDto.games.map(g => formatGame(g)).join('\n')
     );
+  }
+
+  function statsExportToJson(statsDto) {
+    console.log(statsDto);
   }
 
   return {
     fetchStats: fetchStats,
-    statsToConsole: statsDumpToConsole
+    statsToConsole: statsDumpToConsole,
+    statsToJson: statsExportToJson
   };
 };

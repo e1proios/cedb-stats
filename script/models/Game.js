@@ -1,3 +1,5 @@
+import { formatGenres } from '../utils.js';
+
 /**
  * @typedef {Object} GamePoints
  * @property {number} won
@@ -8,11 +10,12 @@
  * @typedef {Object} Game
  * @property {string} id
  * @property {string} name
- * @property {string[]} genreIds
  * @property {number} tier
- * @property {GamePoints} points
  * @property {boolean} isCompleted
+ * @property {string[]} genreIds
+ * @property {GamePoints} points
  * @property {(other: Game) => boolean} compare
+ * @property {() => Object} dto
  */
 export default class Game {
   constructor(data) {
@@ -35,6 +38,15 @@ export default class Game {
 
   compare(other) {
     return other.name.toUpperCase() < this.name.toUpperCase()
+  }
+
+  dto() {
+    return {
+      name: this.name,
+      tier: this.tier,
+      genres: formatGenres(this.genreIds),
+      points: { ...this.points }
+    };
   }
 
   static compareByPoints(a, b) {
