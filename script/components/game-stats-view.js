@@ -56,7 +56,7 @@ import { getGameStatsService } from './game-stats-service.js'
   }
 
   function renderUserStats() {
-    if (!stats.user) {
+    if (!stats?.user) {
       showError('no user data!', 3);
       return;
     }
@@ -73,7 +73,7 @@ import { getGameStatsService } from './game-stats-service.js'
     ELEM_LIB['OUT']['CTGS'].innerHTML = '';
   }
   function renderCategoryStats() {
-    if (!stats.user) {
+    if (!stats?.user) {
       showError('no user data!', 3);
       return;
     }
@@ -95,7 +95,7 @@ import { getGameStatsService } from './game-stats-service.js'
     ELEM_LIB['OUT']['TXT_OUT'].innerHTML = '';
   }
   function renderGameStats() {
-    if (!stats.games) {
+    if (!stats?.games) {
       showError('no data to display!', 3);
       return;
     }
@@ -139,7 +139,7 @@ import { getGameStatsService } from './game-stats-service.js'
   }
 
   function statsToConsole() {
-    if (!stats.games || !stats.games.length || !stats.user) {
+    if (!stats?.games?.length || !stats?.user) {
       showError('no data to dump to console!', 3);
       return;
     }
