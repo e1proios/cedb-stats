@@ -151,7 +151,14 @@ import { getGameStatsService } from './game-stats-service.js'
       showError('no data to export!', 3);
       return;
     }
-    svc.statsToJson(stats.dto());
+    const json = svc.statsToJson(stats.dto());
+    const a = document.createElement('a');
+
+    a.href = json.url;
+    a.download = json.fileName;
+    a.click();
+
+    URL.revokeObjectURL(json.url);
   }
 
   // buttons

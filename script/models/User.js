@@ -15,6 +15,10 @@ export default class User {
   }
 
   dto() {
-    return {...this};
+    return {
+      name: this.name,
+      points: this.points,
+      cr: this.cr
+    };
   }
 }

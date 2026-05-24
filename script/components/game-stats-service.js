@@ -75,7 +75,23 @@ export function getGameStatsService() {
   }
 
   function statsExportToJson(statsDto) {
-    console.log(statsDto);
+    const now = new Date();
+
+    const yyyy = String(now.getFullYear());
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+
+    const fileName = `${yyyy}-${mm}-${dd}-cedb-dump.json`;
+    const blob = new Blob(
+      [JSON.stringify(statsDto, null, 2)],
+      { type: 'application/json' }
+    );
+    const url = URL.createObjectURL(blob);
+
+    return {
+      url: url,
+      fileName: fileName
+    };
   }
 
   return {
